@@ -1,0 +1,20 @@
+from playwright.sync_api import sync_playwright
+from pathlib import Path
+F=(Path(__file__).resolve().parent.parent/'index.html').as_uri()
+with sync_playwright() as p:
+    b=p.chromium.launch();ctx=b.new_context(viewport={'width':390,'height':844},device_scale_factor=2,is_mobile=True,has_touch=True);pg=ctx.new_page();errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
+    pg.goto(F);pg.wait_for_timeout(300);pg.tap('text=5번+');pg.wait_for_timeout(100);mid=pg.inner_text('.bigNum');pg.wait_for_timeout(800)
+    print('[1] 카운트업 중간→끝:',mid,'→',pg.inner_text('.bigNum'),'|',pg.inner_text('.result p'))
+    pg.screenshot(path='/tmp/njk_shot.png')
+    pg.tap('text=냉장고 채우러 가기');pg.wait_for_timeout(400);print('[2] 끝: 시트',pg.evaluate('sheet.open'),'배달 기준',pg.evaluate('db.cost.delivery'))
+    pg.tap('text=직접 입력하기');pg.fill('[aria-label=재료명]','두부');pg.fill('[aria-label=가격]','1800');pg.tap('text=냉장고에 넣기');pg.wait_for_timeout(300)
+    pg.tap('.row');pg.tap('text=다 먹었어요');pg.wait_for_timeout(120);print('[3] 사라지는 중:',pg.locator('.row.leaving').count());pg.wait_for_timeout(400);print('    끝난 뒤 행 수:',pg.locator('#rows .row').count())
+    pg.evaluate("db.items.push({n:'계란',p:6900,d:addDays(day(),2),left:100,id:9,u:Date.now(),qty:10,unit:'개'},{n:'햇반',p:1200,d:'',left:100,id:10,u:Date.now()});save();render()")
+    pg.tap('.toMenu');pg.wait_for_timeout(300);pg.tap('.dish >> text=만드는 법');pg.tap('text=다 만들었어요');pg.wait_for_selector('#done')
+    pg.tap('#done >> text=배달 대신 해 먹었어요');pg.wait_for_timeout(250);print('[4] 축하 효과:',pg.locator('.burst span').count(),'|',pg.inner_text('#toast'))
+    pg.tap('#tabs >> text=냉장고');pg.wait_for_timeout(100);print('[5] 탭 전환 애니메이션:',pg.evaluate("app.classList.contains('tabIn')"))
+    pg.evaluate("for(let i=0;i<15;i++)db.items.push({n:'재료'+i,p:'',d:addDays(day(),9),left:100,id:100+i,u:1});save();render()")
+    pg.mouse.wheel(0,600);pg.wait_for_timeout(300);print('[6] 스크롤 내리면 + 숨김:',pg.evaluate("document.querySelector('.fab').classList.contains('hide')"))
+    pg.mouse.wheel(0,-300);pg.wait_for_timeout(300);print('    올리면 다시:',not pg.evaluate("document.querySelector('.fab').classList.contains('hide')"))
+    print('errors',errs)
+    c2=b.new_context(viewport={'width':390,'height':844},reduced_motion='reduce');q=c2.new_page();e2=[];q.on('pageerror',lambda e:e2.append(str(e)));q.goto(F);q.click('text=5번+');print('[7] 움직임 줄이기: 바로',q.inner_text('.bigNum'),e2)

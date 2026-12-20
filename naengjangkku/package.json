@@ -1,0 +1,9 @@
+{
+  "name": "naengjangkku",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "dependencies": {
+    "@anthropic-ai/sdk": "latest"
+  }
+}
